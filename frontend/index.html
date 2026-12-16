@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Dolphin AI - AI Coding Platform</title>
+  <meta name="description" content="AI-powered coding assistant with file analysis, code generation, and project improvement">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Highlight.js for syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-theme">
+  <!-- Monaco Editor for code editing -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.46.0/min/vs/editor/editor.main.min.css">
+</head>
+<body>
+
+  <!-- ==================== WELCOME GATE ==================== -->
+  <div id="welcome-gate" class="welcome-gate">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <img src="assets/logo.svg" alt="Logo" class="welcome-logo" id="welcome-logo">
+        <div class="welcome-branding">
+          <h1 id="welcome-title">Dolphin AI</h1>
+          <p id="welcome-subtitle">AI-Powered Coding Platform</p>
+        </div>
+      </div>
+
+      <div class="welcome-body">
+        <p id="welcome-message">Join our community to continue</p>
+
+        <div class="welcome-buttons">
+          <button class="btn btn-outline btn-full" id="btn-youtube">
+            <span class="btn-icon">▶</span>
+            <span class="btn-text" id="btn-youtube-text">JOIN MY YOUTUBE CHANNEL</span>
+          </button>
+          <button class="btn btn-outline btn-full" id="btn-whatsapp">
+            <span class="btn-icon">✉</span>
+            <span class="btn-text" id="btn-whatsapp-text">JOIN MY WHATSAPP CHANNEL</span>
+          </button>
+          <button class="btn btn-primary btn-full" id="btn-continue">
+            <span class="btn-text">CONTINUE TO WEBSITE</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="welcome-footer">
+          <p id="welcome-footer-text">By continuing, you agree to our Terms of Service</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="main-app" class="main-app" style="display: none;">
+    <!-- Top bar -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="btn-icon" id="btn-toggle-sidebar" title="Toggle sidebar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="header-brand">
+          <img src="assets/logo.svg" alt="Logo" class="header-logo">
+          <span class="header-title" id="header-title">Dolphin AI</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="provider-badge" class="provider-badge" title="AI Provider">
+          <span class="provider-dot"></span>
+          <span class="provider-text" id="provider-text">No AI Key</span>
+        </div>
+        <button class="btn-icon" id="btn-new-chat" title="New chat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M12 2l-6 6M12 2l6 6"></path>
+          </svg>
+        </button>
+        <button class="btn-icon" id="btn-settings" title="API Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 14a1.65 1.65 0 0 0-1-1.51l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82-.33 1.65 1.65 0 0 0 1.51 1h.09a2 2 0 0 1 2 2 2 2 0 0 1 2-2h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0-.33 1.82l.06.06V21a2 2 0 0 1 2 2 2 2 0 0 1 2-2v-.09A1.65 1.65 0 0 0 19.4 15Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-container">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <h3>Chats</h3>
+          <button class="btn-icon btn-small" id="btn-new-chat-sidebar" title="New chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="sidebar-divider">Recent</div>
+        <ul id="chat-list" class="chat-list"></ul>
+        <div class="sidebar-divider">Projects</div>
+        <div id="project-list" class="project-list">
+          <!-- Project items injected here -->
+        </div>
+        <button class="btn btn-primary btn-small" id="btn-new-project" style="width:100%; margin:12px 16px;">+ New Project</button>
+        <div class="sidebar-footer">
+          <div class="sidebar-section">
+            <h4>Features</h4>
+            <ul class="feature-list">
+              <li><span>✓</span> AI Code Generation</li>
+              <li><span>✓</span> File Upload & Analysis</li>
+              <li><span>✓</span> Code Editor</li>
+              <li><span>✓</span> Copy & Download</li>
+              <li><span>✓</span> Project Workspace</li>
+            </ul>
+          </div>
+          <div class="sidebar-section">
+            <h4>Links</h4>
+            <ul class="link-list">
+              <li><a href="#" id="link-youtube" target="_blank" rel="noopener">YouTube Channel</a></li>
+              <li><a href="#" id="link-whatsapp" target="_blank" rel="noopener">WhatsApp Channel</a></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main chat area -->
+      <main id="chat-main" class="chat-main">
+        <!-- Empty state -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <h2>Start a new conversation</h2>
+          <p>Ask me to write code, debug, explain, or improve your projects. You can also upload code files for analysis.</p>
+          <div class="empty-suggestions">
+            <button class="suggestion-chip" onclick="insertSuggestion('Write a Python script to scrape a website')">Python web scraper</button>
+            <button class="suggestion-chip" onclick="insertSuggestion('Create a responsive HTML/CSS landing page')">HTML/CSS landing page</button>
+            <button class="suggestion-chip" onclick="insertSuggestion('Debug this JavaScript code')">Debug JavaScript</button>
+            <button class="suggestion-chip" onclick="insertSuggestion('Build a Telegram bot in Python')">Telegram bot</button>
+          </div>
+        </div>
+
+        <!-- Chat messages -->
+        <div id="chat-messages" class="chat-messages" style="display: none;"></div>
+
+        <!-- Typing indicator -->
+        <div id="typing-indicator" class="typing-indicator" style="display: none;">
+          <div class="typing-bubble">
+            <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+          </div>
+          <span class="typing-label">AI is typing...</span>
+        </div>
+
+        <!-- Input area -->
+        <div id="input-area" class="input-area" style="display: none;">
+          <div class="input-wrapper">
+            <button class="btn-icon" id="btn-attach" title="Attach files">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <input type="file" id="file-input" multiple style="display: none;" accept=".py,.js,.jsx,.ts,.tsx,.html,.htm,.css,.txt,.json,.md,.xml,.zip,.c,.cpp,.java,.rb,.go,.rs">
+            </button>
+            <div class="attached-files" id="attached-files"></div>
+            <textarea id="message-input" rows="1" placeholder="Ask Dolphin AI to write, debug, or explain code..."></textarea>
+            <div class="input-controls">
+              <button class="btn-icon" id="btn-clear-files" title="Clear files" style="display: none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="17" y1="2" x2="17" y2="22"></line>
+                  <line x1="14.5" y1="4.5" x2="19.5" y2="9.5"></line>
+                </svg>
+              </button>
+              <button class="btn-send" id="btn-send" title="Send message">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Code Editor Panel (right side) -->
+      <aside id="editor-panel" class="editor-panel" style="display: none;">
+        <div class="editor-header">
+          <span id="editor-title">Untitled</span>
+          <div class="editor-actions">
+            <button class="btn-icon" id="btn-editor-download" title="Download file">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+            <button class="btn-icon" id="btn-editor-send" title="Send to AI">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+            <button class="btn-icon" id="btn-editor-close" title="Close editor">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="monaco-container" style="height: calc(100% - 44px); width: 100%;"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="modal" style="display: none;">
+    <div class="modal-backdrop" onclick="window.DolphinApp.closeSettings()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>API Settings</h3>
+        <button class="btn-icon" onclick="window.DolphinApp.closeSettings()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-desc">Add free API keys to enable AI chat. Keys are stored only in your browser (localStorage). For production, set them in backend .env.</p>
+
+        <div class="provider-card">
+          <div class="provider-card-header">
+            <span class="provider-card-name">Groq</span>
+            <span class="provider-card-status" id="status-groq">Not configured</span>
+          </div>
+          <div class="provider-card-body">
+            <p class="provider-card-desc">Fast, free tier. Get key at <a href="https://console.groq.com/" target="_blank" rel="noopener">console.groq.com</a></p>
+            <input type="password" id="input-groq-key" placeholder="GROQ_API_KEY" />
+            <input type="text" id="input-groq-model" placeholder="Model (e.g. llama-3.1-8b-instant)" />
+            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.saveProvider('groq')">Save</button>
+          </div>
+        </div>
+
+        <div class="provider-card">
+          <div class="provider-card-header">
+            <span class="provider-card-name">Google Gemini</span>
+            <span class="provider-card-status" id="status-gemini">Not configured</span>
+          </div>
+          <div class="provider-card-body">
+            <p class="provider-card-desc">Free tier. Get key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a></p>
+            <input type="password" id="input-gemini-key" placeholder="GEMINI_API_KEY" />
+            <input type="text" id="input-gemini-model" placeholder="Model (e.g. gemini-1.5-flash)" />
+            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.saveProvider('gemini')">Save</button>
+          </div>
+        </div>
+
+        <div class="provider-card">
+          <div class="provider-card-header">
+            <span class="provider-card-name">OpenRouter</span>
+            <span class="provider-card-status" id="status-openrouter">Not configured</span>
+          </div>
+          <div class="provider-card-body">
+            <p class="provider-card-desc">Free models. Get key at <a href="https://openrouter.ai/" target="_blank" rel="noopener">openrouter.ai</a></p>
+            <input type="password" id="input-openrouter-key" placeholder="OPENROUTER_API_KEY" />
+            <input type="text" id="input-openrouter-model" placeholder="Model (e.g. meta-llama/llama-3.1-8b-instruct:free)" />
+            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.saveProvider('openrouter')">Save</button>
+          </div>
+        </div>
+
+        <div class="provider-card">
+          <div class="provider-card-header">
+            <span class="provider-card-name">Status</span>
+            <span class="provider-card-status" id="status-overall">Checking...</span>
+          </div>
+          <div class="provider-card-body">
+            <p id="status-message">Loading provider status...</p>
+            <button class="btn btn-outline btn-small" onclick="window.DolphinApp.refreshProviderStatus()">Refresh</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROJECTS MODAL ==================== -->
+  <div id="projects-modal" class="modal" style="display: none;">
+    <div class="modal-backdrop" onclick="window.DolphinApp.closeProjectsModal()"></div>
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <h3>Project Workspace</h3>
+        <button class="btn-icon" onclick="window.DolphinApp.closeProjectsModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="projects-toolbar">
+          <button class="btn btn-primary btn-small" onclick="window.DolphinApp.showNewProjectForm()">+ Create Project</button>
+          <button class="btn btn-outline btn-small" onclick="window.DolphinApp.loadProjects()">Refresh</button>
+        </div>
+        <div id="projects-list" class="projects-list">
+          <!-- Project items injected here -->
+        </div>
+        <div id="new-project-form" style="display: none; margin-top: 16px; padding: 16px; background: var(--bg-secondary); border-radius: var(--radius-sm);">
+          <div class="form-group">
+            <label>Project name</label>
+            <input type="text" id="input-new-project-name" placeholder="My Coding Project" />
+          </div>
+          <button class="btn btn-primary btn-small" onclick="window.DolphinApp.createProjectFromForm()">Create</button>
+          <button class="btn btn-outline btn-small" onclick="window.DolphinApp.hideNewProjectForm()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/welcome.js"></script>
+  <script src="js/app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.46.0/min/vs/loader.min.js"></script>
+</body>
+</html>

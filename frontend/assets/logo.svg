@@ -1,0 +1,12 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dolphinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#007BFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0056b3;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#f8f9fa"/>
+  <path d="M8 16 C8 12 14 8 22 8 C30 8 36 14 36 22 C36 30 22 40 14 40 C10 40 8 36 8 32 C8 26 8 20 8 16 Z" fill="url(#dolphinGrad)"/>
+  <circle cx="22" cy="22" r="3" fill="white"/>
+  <path d="M14 40 L20 36 L26 40 L32 36" stroke="white" stroke-width="3" fill="none"/>
+</svg>
