@@ -1,5 +1,6 @@
 // ============================================================================
-// LOCAL STORAGE - Chat history, settings, and provider keys
+// LOCAL STORAGE - Chat history and UI settings only.
+// API keys are NEVER stored here; they live only on the backend (.env).
 // ============================================================================
 window.DolphinStorage = (function() {
   const PREFIX = 'dolphin_ai_';
@@ -7,15 +8,13 @@ window.DolphinStorage = (function() {
   const ACTIVE_CHAT_KEY = PREFIX + 'activeChat';
   const SETTINGS_KEY = PREFIX + 'settings';
   const WELCOME_SEEN_KEY = PREFIX + 'welcomeSeen';
-  const PROVIDERS_KEY = PREFIX + 'providers'; // user-entered API keys (client-side only)
 
   const defaultSettings = {
     theme: 'light',
     fontSize: 'medium',
-    model: 'llama-3.1-8b-instant',
+    model: '',
     temperature: 0.7,
-    autoScroll: true,
-    provider: 'groq'
+    autoScroll: true
   };
 
   function get(key, def) {
@@ -73,27 +72,6 @@ window.DolphinStorage = (function() {
     // Welcome gate
     isWelcomeSeen: function() { return get(WELCOME_SEEN_KEY, false); },
     markWelcomeSeen: function() { set(WELCOME_SEEN_KEY, true); },
-
-    // Providers (client-side stored keys - NOT secure, only for local convenience;
-    // real keys should be set in backend .env for production)
-    getProviders: function() { return get(PROVIDERS_KEY, []); },
-    saveProviders: function(providers) { set(PROVIDERS_KEY, providers); },
-    addOrUpdateProvider: function(provider) {
-      const providers = this.getProviders();
-      const idx = providers.findIndex(p => p.type === provider.type);
-      if (idx >= 0) {
-        providers[idx] = { ...providers[idx], ...provider };
-      } else {
-        providers.push(provider);
-      }
-      this.saveProviders(providers);
-      return providers;
-    },
-    removeProvider: function(type) {
-      let providers = this.getProviders().filter(p => p.type !== type);
-      this.saveProviders(providers);
-      return providers;
-    },
 
     // Create new chat object
     newChat: function(title) {

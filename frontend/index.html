@@ -219,7 +219,7 @@
     </div>
   </div>
 
-  <!-- ==================== SETTINGS MODAL ==================== -->
+  <!-- ==================== SETTINGS MODAL (backend-only keys) ==================== -->
   <div id="settings-modal" class="modal" style="display: none;">
     <div class="modal-backdrop" onclick="window.DolphinApp.closeSettings()"></div>
     <div class="modal-content">
@@ -233,55 +233,47 @@
         </button>
       </div>
       <div class="modal-body">
-        <p class="settings-desc">Add free API keys to enable AI chat. Keys are stored only in your browser (localStorage). For production, set them in backend .env.</p>
+        <p class="settings-desc">AI API keys are configured only on the backend (.env) and are never exposed to the browser. This keeps your keys secure.</p>
 
         <div class="provider-card">
           <div class="provider-card-header">
             <span class="provider-card-name">Groq</span>
-            <span class="provider-card-status" id="status-groq">Not configured</span>
+            <span class="provider-card-status" id="status-groq">Checking...</span>
           </div>
           <div class="provider-card-body">
-            <p class="provider-card-desc">Fast, free tier. Get key at <a href="https://console.groq.com/" target="_blank" rel="noopener">console.groq.com</a></p>
-            <input type="password" id="input-groq-key" placeholder="GROQ_API_KEY" />
-            <input type="text" id="input-groq-model" placeholder="Model (e.g. llama-3.1-8b-instant)" />
-            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.saveProvider('groq')">Save</button>
+            <p class="provider-card-desc">Fast, free tier. Get a free key at <a href="https://console.groq.com/" target="_blank" rel="noopener">console.groq.com</a>, then add it to backend <code>.env</code> as <code>GROQ_API_KEY</code>.</p>
           </div>
         </div>
 
         <div class="provider-card">
           <div class="provider-card-header">
             <span class="provider-card-name">Google Gemini</span>
-            <span class="provider-card-status" id="status-gemini">Not configured</span>
+            <span class="provider-card-status" id="status-gemini">Checking...</span>
           </div>
           <div class="provider-card-body">
-            <p class="provider-card-desc">Free tier. Get key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a></p>
-            <input type="password" id="input-gemini-key" placeholder="GEMINI_API_KEY" />
-            <input type="text" id="input-gemini-model" placeholder="Model (e.g. gemini-1.5-flash)" />
-            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.saveProvider('gemini')">Save</button>
+            <p class="provider-card-desc">Free tier. Get a free key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener">aistudio.google.com</a>, then add it to backend <code>.env</code> as <code>GEMINI_API_KEY</code>.</p>
           </div>
         </div>
 
         <div class="provider-card">
           <div class="provider-card-header">
             <span class="provider-card-name">OpenRouter</span>
-            <span class="provider-card-status" id="status-openrouter">Not configured</span>
+            <span class="provider-card-status" id="status-openrouter">Checking...</span>
           </div>
           <div class="provider-card-body">
-            <p class="provider-card-desc">Free models. Get key at <a href="https://openrouter.ai/" target="_blank" rel="noopener">openrouter.ai</a></p>
-            <input type="password" id="input-openrouter-key" placeholder="OPENROUTER_API_KEY" />
-            <input type="text" id="input-openrouter-model" placeholder="Model (e.g. meta-llama/llama-3.1-8b-instruct:free)" />
-            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.saveProvider('openrouter')">Save</button>
+            <p class="provider-card-desc">Free models available. Get a free key at <a href="https://openrouter.ai/" target="_blank" rel="noopener">openrouter.ai</a>, then add it to backend <code>.env</code> as <code>OPENROUTER_API_KEY</code>.</p>
           </div>
         </div>
 
         <div class="provider-card">
           <div class="provider-card-header">
-            <span class="provider-card-name">Status</span>
+            <span class="provider-card-name">Overall status</span>
             <span class="provider-card-status" id="status-overall">Checking...</span>
           </div>
           <div class="provider-card-body">
             <p id="status-message">Loading provider status...</p>
-            <button class="btn btn-outline btn-small" onclick="window.DolphinApp.refreshProviderStatus()">Refresh</button>
+            <button class="btn btn-primary btn-small" onclick="window.DolphinApp.refreshProviderStatus()">Refresh</button>
+            <p class="settings-desc" style="margin-top:10px">If no provider is configured, AI chat will show a clear error instead of fake responses.</p>
           </div>
         </div>
       </div>

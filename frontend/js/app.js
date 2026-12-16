@@ -1,15 +1,15 @@
 // ============================================================================
-// MAIN APP - AI Coding Assistant with multi-provider fallback, project workspace,
-// code editor, file upload/download, and persistent history.
+// MAIN APP - AI Coding Assistant (backend-provided AI with automatic fallback)
+// API keys live only on the backend; frontend never handles them.
 // ============================================================================
 window.DolphinApp = (function() {
   let initialized = false;
   let activeChat = null;
   let attachedFiles = [];
   let isStreaming = false;
-  let activeProvider = null; // {type, name, available}
+  let activeProvider = null; // {type, name, configured}
   let monacoEditor = null;
-  let editorFile = null; // {projectId, name, content}
+  let editorFile = null; // {projectId, name, path, content}
   let activeProjectId = null;
 
   // DOM elements
@@ -43,7 +43,7 @@ window.DolphinApp = (function() {
     if (initialized) return;
     initialized = true;
 
-    // Load provider status
+    // Load provider status from backend
     refreshProviderStatus();
 
     // Load existing chat or create new
@@ -68,6 +68,7 @@ window.DolphinApp = (function() {
     els.btnNewChat.addEventListener('click', createNewChat);
     els.btnNewChatSidebar.addEventListener('click', createNewChat);
     els.btnToggleSidebar.addEventListener('click', toggleSidebar);
+    document.getElementById('btn-settings').addEventListener('click', openSettings);
     els.btnNewProject.addEventListener('click', () => {
       window.DolphinApp.showNewProjectForm();
     });
@@ -104,7 +105,20 @@ window.DolphinApp = (function() {
   }
 
   /* =========================================================================
-     Provider / Settings
+     Settings modal (backend-only keys)
+     ========================================================================= */
+
+  function openSettings() {
+    document.getElementById('settings-modal').style.display = 'flex';
+    refreshProviderStatus();
+  }
+
+  function closeSettings() {
+    document.getElementById('settings-modal').style.display = 'none';
+  }
+
+  /* =========================================================================
+     Provider status (backend-only)
      ========================================================================= */
 
   async function refreshProviderStatus() {
@@ -112,96 +126,32 @@ window.DolphinApp = (function() {
       const res = await fetch(window.DolphinConfig.apiBaseUrl + '/api/settings/providers');
       const data = await res.json();
 
-      // Update local config
-      window.DolphinConfig.providers = data.providers;
-
-      // Determine active provider: first available one
-      const avail = data.providers.find(p => p.available);
+      // Determine active provider: first configured one
+      const avail = data.providers.find(p => p.configured);
       if (avail) {
-        activeProvider = avail;
+        activeProvider = { type: avail.type, name: avail.name, configured: true };
         updateProviderBadge(avail.name, true);
       } else {
         activeProvider = null;
         updateProviderBadge('No AI Key', false);
       }
 
-      // Update settings modal status badges
-      data.providers.forEach(p => {
-        const el = document.getElementById('status-' + p.type);
-        if (el) el.textContent = p.available ? 'Configured' : 'Not configured';
-      });
-      const overall = document.getElementById('status-overall');
-      const msg = document.getElementById('status-message');
-      if (overall) overall.textContent = data.anyAvailable ? 'Ready' : 'No provider';
-      if (msg) msg.textContent = data.message;
-
+      // If no provider configured, show a discreet notice (not a fake)
+      if (!data.anyConfigured) {
+        showToast('AI not configured: add a free API key to backend .env', 6000);
+      }
     } catch (e) {
       console.error('Provider status error:', e);
       updateProviderBadge('Error', false);
     }
   }
 
-  function updateProviderBadge(name, available) {
+  function updateProviderBadge(name, configured) {
     if (!els.providerText || !els.providerDot) return;
     els.providerText.textContent = name;
     if (els.providerDot) {
-      els.providerDot.className = 'provider-dot ' + (available ? 'online' : 'offline');
+      els.providerDot.className = 'provider-dot ' + (configured ? 'online' : 'offline');
     }
-  }
-
-  function openSettings() {
-    document.getElementById('settings-modal').style.display = 'flex';
-    refreshProviderStatus();
-    // Pre-fill inputs from stored providers
-    const stored = window.DolphinStorage.getProviders();
-    stored.forEach(p => {
-      const input = document.getElementById('input-' + p.type + '-key');
-      const modelInput = document.getElementById('input-' + p.type + '-model');
-      if (input && p.apiKey) input.value = p.apiKey;
-      if (modelInput && p.model) modelInput.value = p.model;
-    });
-  }
-
-  function closeSettings() {
-    document.getElementById('settings-modal').style.display = 'none';
-  }
-
-  async function saveProvider(type) {
-    const keyInput = document.getElementById('input-' + type + '-key');
-    const modelInput = document.getElementById('input-' + type + '-model');
-    if (!keyInput) return;
-    const apiKey = keyInput.value.trim();
-    const model = modelInput ? modelInput.value.trim() : '';
-
-    if (!apiKey) {
-      window.DolphinStorage.removeProvider(type);
-      showToast(type + ' key removed');
-      refreshProviderStatus();
-      closeSettings();
-      return;
-    }
-
-    // Test the key first via backend
-    try {
-      const res = await fetch(window.DolphinConfig.apiBaseUrl + '/api/settings/test-provider', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: type, apiKey: apiKey, model: model })
-      });
-      const data = await res.json();
-      if (!data.available) {
-        showToast('Invalid ' + type + ' key');
-        return;
-      }
-    } catch (e) {
-      showToast('Could not test provider');
-      return;
-    }
-
-    window.DolphinStorage.addOrUpdateProvider({ type: type, apiKey: apiKey, model: model });
-    showToast(type + ' key saved');
-    refreshProviderStatus();
-    closeSettings();
   }
 
   /* =========================================================================
@@ -327,7 +277,7 @@ window.DolphinApp = (function() {
   }
 
   /* =========================================================================
-     Send Message (with provider fallback handled by backend)
+     Send Message (fallback handled by backend)
      ========================================================================= */
 
   async function sendMessage() {
@@ -335,7 +285,7 @@ window.DolphinApp = (function() {
     if (!text && attachedFiles.length === 0) return;
     if (isStreaming) return;
     if (!activeProvider) {
-      showToast('No AI provider configured. Open Settings and add a free API key.');
+      showToast('No AI provider configured on backend. Add a free API key (Groq/Gemini/OpenRouter) to .env');
       return;
     }
 
@@ -358,11 +308,6 @@ window.DolphinApp = (function() {
     showTyping(true);
     isStreaming = true;
 
-    // Build providers list from stored + config
-    const storedProviders = window.DolphinStorage.getProviders().map(p => ({
-      type: p.type, apiKey: p.apiKey, model: p.model || ''
-    }));
-
     try {
       const response = await fetch(window.DolphinConfig.apiBaseUrl + '/api/chat', {
         method: 'POST',
@@ -370,9 +315,7 @@ window.DolphinApp = (function() {
         body: JSON.stringify({
           message: text,
           history: activeChat.messages.slice(0, -1),
-          files: attachedFiles,
-          model: window.DolphinStorage.getSettings().model || '',
-          providers: storedProviders
+          files: attachedFiles
         })
       });
 
@@ -386,11 +329,11 @@ window.DolphinApp = (function() {
       let aiContent = '';
       let aiMsgDiv = null;
 
-      // Provider used
+      // Track which provider handled the request
       const providerHeader = response.headers.get('x-ai-provider');
       if (providerHeader) {
-        const p = window.DolphinConfig.providers.find(x => x.type === providerHeader);
-        if (p) updateProviderBadge(p.name, true);
+        const nameMap = { groq: 'Groq', gemini: 'Google Gemini', openrouter: 'OpenRouter' };
+        updateProviderBadge(nameMap[providerHeader] || providerHeader, true);
       }
 
       activeChat.messages.push({ role: 'assistant', content: '', timestamp: Date.now() });
@@ -547,31 +490,6 @@ window.DolphinApp = (function() {
       div.onclick = () => openProject(p.id);
       els.projectList.appendChild(div);
     });
-    // Also render in projects modal
-    renderModalProjectList(projects);
-  }
-
-  function renderModalProjectList(projects) {
-    const container = document.getElementById('projects-list');
-    if (!container) return;
-    container.innerHTML = '';
-    if (projects.length === 0) {
-      container.innerHTML = '<div class="empty-projects">No projects yet. Create one to start.</div>';
-      return;
-    }
-    projects.forEach(p => {
-      const div = document.createElement('div');
-      div.className = 'modal-project-item' + (activeProjectId === p.id ? ' active' : '');
-      div.innerHTML =
-        '<div class="modal-project-name">' + escapeHtml(p.name) + '</div>' +
-        '<div class="modal-project-meta">' + p.fileCount + ' files</div>';
-      div.onclick = (e) => {
-        e.stopPropagation();
-        openProject(p.id);
-        window.DolphinApp.closeProjectsModal();
-      };
-      container.appendChild(div);
-    });
   }
 
   async function openProject(projectId) {
@@ -580,8 +498,10 @@ window.DolphinApp = (function() {
       const res = await fetch(window.DolphinConfig.apiBaseUrl + '/api/project/' + encodeURIComponent(projectId));
       const data = await res.json();
       renderFileExplorer(data.files || [], data.id, data.name);
-      renderProjectList(await (await fetch(window.DolphinConfig.apiBaseUrl + '/api/project')).json().projects || []);
-      // Switch to editor if a file is selected? No, just show explorer.
+      // refresh sidebar project list
+      const listRes = await fetch(window.DolphinConfig.apiBaseUrl + '/api/project');
+      const listData = await listRes.json();
+      renderProjectList(listData.projects || []);
       showToast('Project opened: ' + data.name);
     } catch (e) {
       showToast('Failed to open project');
@@ -591,7 +511,7 @@ window.DolphinApp = (function() {
   function renderFileExplorer(files, projectId, projectName) {
     if (!els.projectList) return;
     els.projectList.innerHTML = '';
-    // Header
+
     const header = document.createElement('div');
     header.className = 'project-header';
     header.innerHTML =
@@ -653,15 +573,17 @@ window.DolphinApp = (function() {
       editorFile = { projectId: projectId, name: fileName, path: filePath, content: data.content || '' };
       els.editorTitle.textContent = fileName;
       els.editorPanel.style.display = 'flex';
-      // Set monaco value
       if (monacoEditor) monacoEditor.setValue(data.content || '');
-      // Determine language
+
       const ext = '.' + fileName.split('.').pop().toLowerCase();
       const langMap = { '.py': 'python', '.js': 'javascript', '.ts': 'typescript', '.html': 'html', '.css': 'css', '.json': 'json', '.md': 'markdown', '.xml': 'xml' };
       const lang = langMap[ext] || 'text';
       if (monacoEditor) monacoEditor.getModel().setLanguage(lang);
+
       activeProjectId = projectId;
-      renderFileExplorer(await (await fetch(window.DolphinConfig.apiBaseUrl + '/api/project/' + encodeURIComponent(projectId))).json().files || [], projectId, '');
+      const detRes = await fetch(window.DolphinConfig.apiBaseUrl + '/api/project/' + encodeURIComponent(projectId));
+      const detData = await detRes.json();
+      renderFileExplorer(detData.files || [], projectId, '');
     } catch (e) {
       showToast('Failed to open file');
     }
@@ -669,11 +591,7 @@ window.DolphinApp = (function() {
 
   /* Monaco Editor */
   async function initMonaco() {
-    if (typeof monaco === 'undefined') {
-      // Monaco loads asynchronously via AMD; set up config
-      window.MonacoEnvironment = { baseUrl: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.46.0/min/vs' };
-      return;
-    }
+    window.MonacoEnvironment = { baseUrl: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.46.0/min/vs' };
     setupMonaco();
   }
 
@@ -692,9 +610,7 @@ window.DolphinApp = (function() {
     });
   }
 
-  // Editor actions
-  window.DolphinApp = window.DolphinApp || {};
-
+  /* Editor actions */
   window.DolphinApp.saveEditorFile = function() {
     if (!editorFile || !monacoEditor) return;
     const content = monacoEditor.getValue();
@@ -703,8 +619,10 @@ window.DolphinApp = (function() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: editorFile.path, content: content })
     }).then(res => res.json()).then(data => {
-      if (data.success) showToast('File saved');
-      editorFile.content = content;
+      if (data.success) {
+        showToast('File saved');
+        editorFile.content = content;
+      }
     }).catch(() => showToast('Failed to save file'));
   };
 
@@ -823,7 +741,7 @@ window.DolphinApp = (function() {
   }
 
   /* =========================================================================
-     Utils (global exposure for inline HTML handlers)
+     Public API (for inline HTML handlers)
      ========================================================================= */
 
   window.insertSuggestion = function(text) {
@@ -858,7 +776,6 @@ window.DolphinApp = (function() {
     URL.revokeObjectURL(url);
   };
 
-  // Expose public API
   window.DolphinApp.init = init;
   window.DolphinApp.createNewChat = createNewChat;
   window.DolphinApp.loadChat = loadChat;
@@ -868,7 +785,6 @@ window.DolphinApp = (function() {
   window.DolphinApp.clearAttachedFiles = clearAttachedFiles;
   window.DolphinApp.openSettings = openSettings;
   window.DolphinApp.closeSettings = closeSettings;
-  window.DolphinApp.saveProvider = saveProvider;
   window.DolphinApp.refreshProviderStatus = refreshProviderStatus;
   window.DolphinApp.loadProjects = loadProjects;
   window.DolphinApp.openProject = openProject;
@@ -921,14 +837,14 @@ function scrollToBottom() {
   if (el) el.scrollTop = el.scrollHeight;
 }
 
-function showToast(message) {
+function showToast(message, duration) {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const toast = document.createElement('div');
   toast.className = 'toast';
   toast.textContent = message;
   container.appendChild(toast);
-  setTimeout(() => toast.remove(), 4000);
+  setTimeout(() => toast.remove(), duration || 4000);
 }
 
 // Initialize welcome gate

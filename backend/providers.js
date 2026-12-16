@@ -369,10 +369,8 @@ function createProviderManager(configuredProviders) {
         } catch (err) {
           lastError = err;
           var msg = String(err.message || '');
-          if (/rate.?limit|429|401|403/.test(msg)) {
-            continue; // try next provider
-          }
-          throw err; // non-recoverable
+          // Try next provider on any provider error so fallback is robust
+          continue;
         }
       }
 

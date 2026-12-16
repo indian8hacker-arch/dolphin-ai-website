@@ -1,5 +1,6 @@
 // ============================================================================
 // CONFIGURATION - Your branding and links
+// API keys are NOT here; they live only on the backend (.env).
 // ============================================================================
 window.DolphinConfig = {
   // Branding
@@ -7,7 +8,7 @@ window.DolphinConfig = {
   tagline: 'AI-Powered Coding Platform',
   brandColor: '#007BFF',
 
-  // Community links (your exact links)
+  // Community links (your exact links - functional)
   youtubeLink: 'https://youtube.com/@sksefa.official?si=mCEafi-Ws4A-qFhi',
   whatsappLink: 'https://chat.whatsapp.com/CIXDNgeHjgk9hAVH8PWWgm?s=cl&p=a&iam=2',
 
@@ -25,11 +26,7 @@ window.DolphinConfig = {
 
   // UI
   welcomeMessage: 'Join our community to continue',
-  welcomeFooterText: 'By continuing, you agree to our Terms of Service',
-
-  // AI Providers - configured in Settings or backend .env
-  providers: [],  // filled from backend /api/settings/providers
-  selectedProvider: null
+  welcomeFooterText: 'By continuing, you agree to our Terms of Service'
 };
 
 // Helper to get configured link

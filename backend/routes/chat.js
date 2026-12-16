@@ -4,57 +4,51 @@ const { createProviderManager, SYSTEM_PROMPT } = require('../providers');
 
 router.post('/', async (req, res) => {
   try {
-    const { message, history = [], files = [], model, providers: bodyProviders = [] } = req.body;
+    const { message, history = [], files = [] } = req.body;
 
     if (!message && !files.length) {
       return res.status(400).json({ error: 'Message or file is required' });
     }
 
-    // Build provider manager from configured keys.
-    // Priority: per-request keys (from frontend settings) override env keys.
+    // Build provider manager from backend environment variables ONLY.
+    // API keys never leave the backend and are never exposed to the frontend.
     const configured = [];
-    const seenTypes = new Set();
 
-    function addProvider(type, apiKey, modelOverride, baseUrl, priority) {
-      if (!apiKey || apiKey.includes('your-key') || apiKey.length <= 10) return;
-      if (seenTypes.has(type)) return;
-      seenTypes.add(type);
+    const groqKey = process.env.GROQ_API_KEY;
+    const geminiKey = process.env.GEMINI_API_KEY;
+    const openrouterKey = process.env.OPENROUTER_API_KEY;
+
+    if (groqKey && !groqKey.includes('your-key') && groqKey.length > 10) {
       configured.push({
-        type: type,
-        apiKey: apiKey,
-        model: model || modelOverride,
-        baseUrl: baseUrl,
-        priority: priority
+        type: 'groq',
+        apiKey: groqKey,
+        model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
+        baseUrl: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
+        priority: parseInt(process.env.GROQ_PRIORITY) || 1
       });
     }
-
-    // Per-request keys from frontend settings take precedence
-    if (Array.isArray(bodyProviders)) {
-      for (var bp = 0; bp < bodyProviders.length; bp++) {
-        var p = bodyProviders[bp];
-        if (p.type === 'groq') {
-          addProvider('groq', p.apiKey, process.env.GROQ_MODEL || 'llama-3.1-8b-instant', process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1', p.priority || 1);
-        } else if (p.type === 'gemini') {
-          addProvider('gemini', p.apiKey, process.env.GEMINI_MODEL || 'gemini-1.5-flash', null, p.priority || 2);
-        } else if (p.type === 'openrouter') {
-          addProvider('openrouter', p.apiKey, process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.1-8b-instruct:free', process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1', p.priority || 3);
-        }
-      }
+    if (geminiKey && !geminiKey.includes('your-key') && geminiKey.length > 10) {
+      configured.push({
+        type: 'gemini',
+        apiKey: geminiKey,
+        model: process.env.GEMINI_MODEL || 'gemini-1.5-flash',
+        priority: parseInt(process.env.GEMINI_PRIORITY) || 2
+      });
     }
-
-    // Fallback to environment variables for any type not already provided
-    var groqKey = process.env.GROQ_API_KEY;
-    var geminiKey = process.env.GEMINI_API_KEY;
-    var openrouterKey = process.env.OPENROUTER_API_KEY;
-
-    if (!seenTypes.has('groq')) addProvider('groq', groqKey, 'llama-3.1-8b-instant', 'https://api.groq.com/openai/v1', 10);
-    if (!seenTypes.has('gemini')) addProvider('gemini', geminiKey, 'gemini-1.5-flash', null, 20);
-    if (!seenTypes.has('openrouter')) addProvider('openrouter', openrouterKey, 'meta-llama/llama-3.1-8b-instruct:free', 'https://openrouter.ai/api/v1', 30);
+    if (openrouterKey && !openrouterKey.includes('your-key') && openrouterKey.length > 10) {
+      configured.push({
+        type: 'openrouter',
+        apiKey: openrouterKey,
+        model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.1-8b-instruct:free',
+        baseUrl: process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1',
+        priority: parseInt(process.env.OPENROUTER_PRIORITY) || 3
+      });
+    }
 
     if (configured.length === 0) {
       return res.status(503).json({
         error: 'No AI provider configured',
-        message: 'Please add at least one free API key (Groq, Gemini, or OpenRouter) in Settings or backend .env',
+        message: 'Please add at least one free API key (Groq, Gemini, or OpenRouter) to backend .env',
         providers: ['groq', 'gemini', 'openrouter']
       });
     }
@@ -83,7 +77,7 @@ router.post('/', async (req, res) => {
       maxTokens: parseInt(process.env.AI_MAX_TOKENS) || 4096
     };
 
-    // Try providers with automatic fallback
+    // Try providers with automatic fallback on 429/401/403
     var result;
     try {
       result = await manager.streamChat(messages, options);
