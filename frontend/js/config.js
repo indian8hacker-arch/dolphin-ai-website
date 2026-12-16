@@ -22,24 +22,5 @@ window.DolphinConfig = {
   maxFiles: 20,
   allowedExtensions: ['.py', '.js', '.jsx', '.ts', '.tsx', '.html', '.htm', '.css',
     '.txt', '.json', '.md', '.xml', '.zip', '.c', '.cpp', '.h', '.hpp', '.java',
-    '.rb', '.go', '.rs', '.sql', '.csv', '.log'],
-
-  // UI
-  welcomeMessage: 'Join our community to continue',
-  welcomeFooterText: 'By continuing, you agree to our Terms of Service'
-};
-
-window.DolphinConfig.getYoutubeLink = function() {
-  return this.youtubeLink.includes('your-channel') ? '#' : this.youtubeLink;
-};
-window.DolphinConfig.getWhatsappLink = function() {
-  return this.whatsappLink.includes('your-channel') ? '#' : this.whatsappLink;
-};
-
-// Helper to get configured link
-window.DolphinConfig.getYoutubeLink = function() {
-  return this.youtubeLink.includes('your-channel') ? '#' : this.youtubeLink;
-};
-window.DolphinConfig.getWhatsappLink = function() {
-  return this.whatsappLink.includes('your-channel') ? '#' : this.whatsappLink;
+    '.rb', '.go', '.rs', '.sql', '.csv', '.log']
 };
