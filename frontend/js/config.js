@@ -6,7 +6,7 @@ window.DolphinConfig = {
   // Branding
   appName: 'Dolphin AI',
   tagline: 'AI-Powered Coding Platform',
-  brandColor: '#007BFF',
+  brandColor: '#00d4aa',
 
   // Community links (your exact links - functional)
   youtubeLink: 'https://youtube.com/@sksefa.official?si=mCEafi-Ws4A-qFhi',
@@ -27,6 +27,13 @@ window.DolphinConfig = {
   // UI
   welcomeMessage: 'Join our community to continue',
   welcomeFooterText: 'By continuing, you agree to our Terms of Service'
+};
+
+window.DolphinConfig.getYoutubeLink = function() {
+  return this.youtubeLink.includes('your-channel') ? '#' : this.youtubeLink;
+};
+window.DolphinConfig.getWhatsappLink = function() {
+  return this.whatsappLink.includes('your-channel') ? '#' : this.whatsappLink;
 };
 
 // Helper to get configured link

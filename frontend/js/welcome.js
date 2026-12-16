@@ -31,10 +31,17 @@ window.DolphinWelcome = (function() {
       const ytLink = window.DolphinConfig.getYoutubeLink();
       const waLink = window.DolphinConfig.getWhatsappLink();
 
-      if (btnYoutubeText) btnYoutubeText.textContent = 'JOIN MY YOUTUBE CHANNEL';
-      if (btnWhatsappText) btnWhatsappText.textContent = 'JOIN MY WHATSAPP CHANNEL';
-      if (linkYoutube) linkYoutube.href = ytLink;
-      if (linkWhatsapp) linkWhatsapp.href = waLink;
+      if (btnYoutubeText) btnYoutubeText.textContent = 'SUBSCRIBE YOUTUBE';
+      if (btnWhatsappText) btnWhatsappText.textContent = 'JOIN WHATSAPP';
+
+      if (linkYoutube) {
+        linkYoutube.href = ytLink;
+        linkYoutube.textContent = 'YouTube Channel';
+      }
+      if (linkWhatsapp) {
+        linkWhatsapp.href = waLink;
+        linkWhatsapp.textContent = 'WhatsApp Channel';
+      }
     }
 
     if (welcomeMessage) welcomeMessage.textContent = window.DolphinConfig.welcomeMessage || 'Join our community to continue';
@@ -43,24 +50,32 @@ window.DolphinWelcome = (function() {
     // Button handlers
     if (btnYoutube) {
       btnYoutube.onclick = function(e) {
+        e.stopPropagation();
         const link = window.DolphinConfig.getYoutubeLink();
-        if (link && link !== '#') {
+        if (link && link !== '#' && link !== '') {
           window.open(link, '_blank');
+          showToast('Opening YouTube Channel');
         } else {
           showToast('YouTube link not configured yet');
         }
       };
+      // Add ripple/press effect for touch
+      btnYoutube.style.touchAction = 'manipulation';
     }
 
     if (btnWhatsapp) {
       btnWhatsapp.onclick = function(e) {
+        e.stopPropagation();
         const link = window.DolphinConfig.getWhatsappLink();
-        if (link && link !== '#') {
+        if (link && link !== '#' && link !== '') {
           window.open(link, '_blank');
+          showToast('Opening WhatsApp Channel');
         } else {
           showToast('WhatsApp link not configured yet');
         }
       };
+      // Add ripple/press effect for touch
+      btnWhatsapp.style.touchAction = 'manipulation';
     }
 
     if (btnContinue) {
@@ -68,6 +83,8 @@ window.DolphinWelcome = (function() {
         window.DolphinStorage.markWelcomeSeen();
         enterApp();
       };
+      // Add ripple/press effect for touch
+      btnContinue.style.touchAction = 'manipulation';
     }
 
     // Check if welcome already seen
